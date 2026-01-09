@@ -1,0 +1,43 @@
+groups:
+  - name: user_alerts
+    interval: 5s
+    rules:
+      - alert: FiveUsersCreated
+        expr: sum(http_requests_total{method="POST", route="/users", code="201"}) >= 5
+        for: 0s
+        labels:
+          severity: info
+          category: demo
+        annotations:
+          summary: "5 users have been created!"
+          description: "The application has successfully created {{ $value }} users total."
+
+      - alert: SlowUserCreation
+        expr: |
+          (
+            rate(http_request_duration_seconds_sum{method="POST", route="/users"}[30s])
+            /
+            rate(http_request_duration_seconds_count{method="POST", route="/users"}[30s])
+          ) > 0.1
+        for: 10s
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "User creation is slow (>100ms)"
+          description: "Creating users is taking {{ $value | humanizeDuration }} on average, which exceeds the 100ms threshold."
+
+      - alert: SlowUserDeletion
+        expr: |
+          (
+            rate(http_request_duration_seconds_sum{method="DELETE", route=~"/users/.*"}[30s])
+            /
+            rate(http_request_duration_seconds_count{method="DELETE", route=~"/users/.*"}[30s])
+          ) > 0.04
+        for: 10s
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "User deletion is slow (>40ms)"
+          description: "Deleting users is taking {{ $value | humanizeDuration }} on average, which exceeds the 40ms threshold."

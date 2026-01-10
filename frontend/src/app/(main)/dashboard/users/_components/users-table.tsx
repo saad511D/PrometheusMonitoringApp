@@ -81,6 +81,7 @@ export function UsersTable() {
         },
         meta: {
             deleteUser, // Passing delete function to columns
+            fetchUsers,
         } as any, // casting to any to avoid strict meta typing issues if not extended globally
     });
 

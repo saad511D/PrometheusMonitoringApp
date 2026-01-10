@@ -35,3 +35,15 @@ This project demonstrates a full-stack application (Node.js Backend + Next.js Fr
 All components are containerized. The backend runs migrations automatically (via docker command or manual step if needed, currently `prisma generate` is in Dockerfile, migration might need `prisma migrate deploy` if using migration files, but `db push` is often easier for dev).
 
 *Note: The backend Dockerfile runs `prisma generate`. For the first run, if you don't have migration files, you might need to run `npx prisma db push` inside the container or locally pointing to the DB.*
+
+## Development Status
+
+### PromQl Commands to execute:
+0. rate(http_requests_total[1m])
+
+1. HTTP Request Rate & Status Codes
+   sum(rate(http_requests_total[5m])) by (status_code, method, path)
+
+2. Application Response Time (P95 Latency)
+   histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, path))
+
